@@ -71,7 +71,9 @@ const ProofOfOrder = () => {
     if (!validateForm()) {
       return;
     }
-    const success = await submitOrder();
+    // Generate unique order number
+    const orderNumber = `ORD-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    const success = await submitOrder(orderNumber);
     if (success) {
       navigate(NAVIGATION_PATHS.MY_ORDER);
     } else {
@@ -81,7 +83,7 @@ const ProofOfOrder = () => {
   // this function is submitting the order to the backend
   // it will send the paymentId, proof image, cart items and user data
   // after successful submission it will navigate to success page or show error message
-  const submitOrder = async () => {
+  const submitOrder = async (orderNumber) => {
     setIsLoading(true);
     const formDataToSend = new FormData();
     formDataToSend.append("cartItems", JSON.stringify(orderData));
@@ -91,6 +93,7 @@ const ProofOfOrder = () => {
     formDataToSend.append("paymentId", paymentId);
     formDataToSend.append("proofImage", file);
     formDataToSend.append("userData", JSON.stringify(user || userFromStore));
+    formDataToSend.append("orderNumber", orderNumber);
     try {
       const res = await api.post("/api/userOrder", formDataToSend, {
         headers: { "Content-Type": "multipart/form-data" },
